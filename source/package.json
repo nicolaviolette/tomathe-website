@@ -1,0 +1,15 @@
+{
+  "name": "tomathe",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tomathe – der anschauliche Schulrechner",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --dev"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "katex": "^0.16.11"
+  }
+}
