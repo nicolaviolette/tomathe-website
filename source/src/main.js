@@ -1,4 +1,5 @@
 import { h, frame, panel } from './lib/ui.js';
+import { applyTheme, toggleTheme } from './lib/theme.js';
 import basics from './pages/basics.js';
 import geometry from './pages/geometry.js';
 import analysis from './pages/analysis.js';
@@ -31,8 +32,8 @@ function home() {
       h('p', null, `${count} Rechner für die ganze Schulmathematik – von Bruchrechnung bis Hypothesentest. Jeder zeigt den Rechenweg und eine Veranschaulichung, die du anfassen und verändern kannst.`),
       search),
     h('img', { src: 'img/leaves.png', alt: '', class: 'hero-leaves' })));
-  const nav = h('nav', { class: 'catnav' }, CATS.map(c => h('a', { href: `#/#${c.id}`, style: { '--cat': c.color }, onclick: e => { e.preventDefault(); document.getElementById(c.id)?.scrollIntoView({ behavior: 'smooth' }); } }, c.name)));
-  const sections = CATS.map(c => h('section', { class: 'cat', id: c.id, style: { '--cat': c.color } },
+  const nav = h('nav', { class: 'catnav' }, CATS.map(c => h('a', { href: `#/#${c.id}`, 'data-cat': c.id, onclick: e => { e.preventDefault(); document.getElementById(c.id)?.scrollIntoView({ behavior: 'smooth' }); } }, c.name)));
+  const sections = CATS.map(c => h('section', { class: 'cat', id: c.id, 'data-cat': c.id },
     h('div', { class: 'cat-head' }, h('h2', null, c.name), h('span', null, c.blurb)),
     h('div', { class: 'cards-grid' }, c.tools.map(t => h('a', { class: 'tcard-link', href: '#' + t.path, 'data-s': (t.title + ' ' + t.desc + ' ' + c.name + ' ' + (t.keys || '')).toLowerCase() },
       h('span', { class: 'sym' }, t.sym), h('span', { class: 'tt' }, t.title), h('span', { class: 'td' }, t.desc))))));
@@ -58,14 +59,15 @@ function privacy() {
 function route() {
   const path = (location.hash.replace(/^#/, '') || '/').split('#')[0] || '/';
   document.body.classList.toggle('is-home', path === '/');
+  delete view.dataset.cat;
   if (path === '/' || path === '') { home(); }
   else if (path === '/privacy-policy') privacy();
   else {
     const r = ROUTES.get(path);
     if (!r) { home(); return; }
     document.title = `${r.tool.title} – Tomathe`;
-    const F = frame(view, { title: r.tool.title, intro: r.tool.intro, cat: r.cat.name, color: r.cat.color });
-    view.style.setProperty('--cat', r.cat.color);
+    view.dataset.cat = r.cat.id;
+    const F = frame(view, { title: r.tool.title, intro: r.tool.intro, cat: r.cat.name });
     try { r.tool.render(F, r); }
     catch (e) { console.error(e); F.res.set(h('div', { class: 'note err' }, 'Hier ist leider etwas schiefgelaufen: ' + e.message)); }
     // weitere Rechner aus derselben Kategorie
@@ -75,6 +77,8 @@ function route() {
   }
   if (!location.hash.includes('#', 1)) window.scrollTo(0, 0);
 }
+applyTheme();
+document.querySelector('.theme-toggle')?.addEventListener('click', toggleTheme);
 window.addEventListener('hashchange', route);
 route();
 

@@ -1,5 +1,6 @@
 // Interaktiver 2D-Funktionsplotter (Canvas)
 import { h, fmt, alpha } from './ui.js';
+import { tc, tcol, onTheme } from './theme.js';
 
 export function niceStep(raw) {
   const p = 10 ** Math.floor(Math.log10(raw)); const m = raw / p;
@@ -20,6 +21,7 @@ export class Plot {
     this.setView(this.o, true);
     this.ctx = this.canvas.getContext('2d');
     this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(this.wrap);
+    onTheme(this.wrap, () => this.draw());
     this._events();
     this.resize();
   }
@@ -95,17 +97,17 @@ export class Plot {
     if (!this.W) return;
     const { ctx, W, H } = this; const v = this.v;
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+    const T = tc(); ctx.fillStyle = T.bg; ctx.fillRect(0, 0, W, H);
     const sx = niceStep((v.xmax - v.xmin) / Math.max(4, W / 80));
     const sy = niceStep((v.ymax - v.ymin) / Math.max(3, H / 60));
     const stepX = this.o.piTicks ? Math.PI / 2 * Math.max(1, Math.round(sx / (Math.PI / 2))) : sx;
     if (this.o.grid) {
       ctx.lineWidth = 1;
       // fein
-      ctx.strokeStyle = '#f1f3ec';
+      ctx.strokeStyle = T.g1;
       for (let x = Math.ceil(v.xmin / (stepX / 5)) * stepX / 5; x <= v.xmax; x += stepX / 5) { const X = Math.round(this.X(x)) + 0.5; ctx.beginPath(); ctx.moveTo(X, 0); ctx.lineTo(X, H); ctx.stroke(); }
       for (let y = Math.ceil(v.ymin / (sy / 5)) * sy / 5; y <= v.ymax; y += sy / 5) { const Y = Math.round(this.Y(y)) + 0.5; ctx.beginPath(); ctx.moveTo(0, Y); ctx.lineTo(W, Y); ctx.stroke(); }
-      ctx.strokeStyle = '#e1e6d8';
+      ctx.strokeStyle = T.g2;
       for (let x = Math.ceil(v.xmin / stepX) * stepX; x <= v.xmax; x += stepX) { const X = Math.round(this.X(x)) + 0.5; ctx.beginPath(); ctx.moveTo(X, 0); ctx.lineTo(X, H); ctx.stroke(); }
       for (let y = Math.ceil(v.ymin / sy) * sy; y <= v.ymax; y += sy) { const Y = Math.round(this.Y(y)) + 0.5; ctx.beginPath(); ctx.moveTo(0, Y); ctx.lineTo(W, Y); ctx.stroke(); }
     }
@@ -118,14 +120,14 @@ export class Plot {
   _axes(sx, sy) {
     const { ctx, W, H } = this;
     const X0 = Math.min(W - 1, Math.max(0, this.X(0))), Y0 = Math.min(H - 1, Math.max(0, this.Y(0)));
-    ctx.strokeStyle = '#3b4536'; ctx.fillStyle = '#3b4536'; ctx.lineWidth = 1.3;
+    const T = tc(); ctx.strokeStyle = T.axis; ctx.fillStyle = T.axis; ctx.lineWidth = 1.3;
     ctx.beginPath(); ctx.moveTo(0, Y0); ctx.lineTo(W - 2, Y0); ctx.moveTo(X0, H); ctx.lineTo(X0, 2); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(W - 1, Y0); ctx.lineTo(W - 10, Y0 - 4.5); ctx.lineTo(W - 10, Y0 + 4.5); ctx.fill();
     ctx.beginPath(); ctx.moveTo(X0, 1); ctx.lineTo(X0 - 4.5, 10); ctx.lineTo(X0 + 4.5, 10); ctx.fill();
     ctx.font = 'italic 600 14px "Cambria Math", Georgia, serif';
     ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText(this.o.xlabel, W - 6, Y0 + 7 > H - 18 ? Y0 - 22 : Y0 + 7);
     ctx.textAlign = 'left'; ctx.fillText(this.o.ylabel, X0 + 8 > W - 30 ? X0 - 28 : X0 + 8, 4);
-    ctx.font = '12px system-ui, sans-serif'; ctx.fillStyle = '#4b5546'; ctx.lineWidth = 1;
+    ctx.font = '12px system-ui, sans-serif'; ctx.fillStyle = T.tick; ctx.lineWidth = 1;
     const v = this.v;
     if (this.o.xTicks) {
       ctx.textAlign = 'center'; ctx.textBaseline = 'top';
@@ -152,7 +154,7 @@ export class Plot {
     const { ctx } = this; const w = ctx.measureText(txt).width;
     const ox = ctx.textAlign === 'center' ? -w / 2 : ctx.textAlign === 'right' ? -w : 0;
     const oy = ctx.textBaseline === 'middle' ? -7 : 0;
-    ctx.save(); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(x + ox - 2, y + oy - 1, w + 4, 15); ctx.restore();
+    ctx.save(); ctx.fillStyle = tc().lab; ctx.fillRect(x + ox - 2, y + oy - 1, w + 4, 15); ctx.restore();
     ctx.fillText(txt, x, y);
   }
   _tag(txt, x, y, color, align = 'left') {
@@ -160,7 +162,7 @@ export class Plot {
     ctx.font = '600 13px system-ui, sans-serif'; const w = ctx.measureText(txt).width;
     let bx = align === 'right' ? x - w - 10 : align === 'center' ? x - w / 2 - 5 : x;
     bx = Math.max(2, Math.min(this.W - w - 12, bx)); const by = Math.max(2, Math.min(this.H - 22, y - 10));
-    ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.strokeStyle = color; ctx.lineWidth = 1;
+    ctx.fillStyle = tc().tag; ctx.strokeStyle = color; ctx.lineWidth = 1;
     roundRect(ctx, bx, by, w + 10, 20, 5); ctx.fill(); ctx.stroke();
     ctx.fillStyle = color; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, bx + 5, by + 10.5);
     ctx.restore();
@@ -180,7 +182,7 @@ export class Plot {
     ctx.stroke();
   }
   _layer(l) {
-    const { ctx } = this; const col = l.color || '#d9462b';
+    const { ctx } = this; const col = tcol(l.color || '#d9462b');
     ctx.save();
     ctx.setLineDash(l.dash ? (Array.isArray(l.dash) ? l.dash : [6, 5]) : []);
     switch (l.type) {
@@ -201,7 +203,7 @@ export class Plot {
         for (let px = pa; px < pb; px += 1) {
           const x = this.ix(px + 0.5); const y1 = l.f(x), y0 = g(x); if (!isFinite(y1) || !isFinite(y0)) continue;
           const pos = y1 >= y0;
-          ctx.fillStyle = alpha(l.negColor && !pos ? l.negColor : col, l.alpha ?? 0.28);
+          ctx.fillStyle = alpha(l.negColor && !pos ? tcol(l.negColor) : col, l.alpha ?? 0.28);
           const Y1 = this.Y(y1), Y0 = this.Y(y0); ctx.fillRect(px, Math.min(Y0, Y1), Math.min(1.2, pb - px), Math.abs(Y1 - Y0));
         }
         break;
@@ -211,7 +213,7 @@ export class Plot {
         const r = l.r || (l.drag ? 7 : 5);
         if (l.drag) { ctx.fillStyle = alpha(col, 0.18); ctx.beginPath(); ctx.arc(X, Y, r + 7, 0, 7); ctx.fill(); }
         ctx.beginPath(); ctx.arc(X, Y, r, 0, 7);
-        ctx.fillStyle = l.hollow ? '#fff' : col; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = l.hollow ? col : '#fff'; ctx.stroke();
+        ctx.fillStyle = l.hollow ? tc().bg : col; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = l.hollow ? col : tc().bg; ctx.stroke();
         if (l.label) this._tag(l.label, X + (l.labelLeft ? -10 : 10), Y - (l.labelBelow ? -18 : 16), col, l.labelLeft ? 'right' : 'left');
         break;
       }
@@ -239,20 +241,20 @@ export class Plot {
         ctx.beginPath(); l.pts.forEach(([x, y], i) => (i ? ctx.lineTo(this.X(x), this.Y(y)) : ctx.moveTo(this.X(x), this.Y(y))));
         if (l.closed !== false) ctx.closePath();
         if (l.fill) { ctx.fillStyle = l.fill; ctx.fill(); }
-        if (l.stroke !== false) { ctx.strokeStyle = l.stroke || col; ctx.lineWidth = l.width || 1.5; ctx.stroke(); }
+        if (l.stroke !== false) { ctx.strokeStyle = tcol(l.stroke) || col; ctx.lineWidth = l.width || 1.5; ctx.stroke(); }
         break;
       }
       case 'rect': {
         const X = this.X(l.x), Y = this.Y(l.y + l.h), w = this.X(l.x + l.w) - X, hh = this.Y(l.y) - Y;
         if (l.fill) { ctx.fillStyle = l.fill; ctx.fillRect(X, Y, w, hh); }
-        if (l.stroke) { ctx.strokeStyle = l.stroke; ctx.lineWidth = l.width || 1; ctx.strokeRect(X, Y, w, hh); }
+        if (l.stroke) { ctx.strokeStyle = tcol(l.stroke); ctx.lineWidth = l.width || 1; ctx.strokeRect(X, Y, w, hh); }
         break;
       }
       case 'bars': {
         for (const b of l.data) {
           const w = b.w ?? l.width ?? 0.8; const X = this.X(b.x - w / 2), X2 = this.X(b.x + w / 2), Y = this.Y(Math.max(0, b.h)), Y0 = this.Y(Math.min(0, b.h));
-          ctx.fillStyle = b.color || l.color || col; ctx.fillRect(X, Y, Math.max(1, X2 - X - (l.gap ?? 1)), Y0 - Y);
-          if (l.stroke) { ctx.strokeStyle = l.stroke; ctx.lineWidth = 1; ctx.strokeRect(X + .5, Y + .5, X2 - X - 1, Y0 - Y); }
+          ctx.fillStyle = tcol(b.color) || col; ctx.fillRect(X, Y, Math.max(1, X2 - X - (l.gap ?? 1)), Y0 - Y);
+          if (l.stroke) { ctx.strokeStyle = tcol(l.stroke); ctx.lineWidth = 1; ctx.strokeRect(X + .5, Y + .5, X2 - X - 1, Y0 - Y); }
         }
         break;
       }
@@ -273,10 +275,10 @@ export class Plot {
     const { ctx } = this;
     let txt = `x = ${fmt(x, 3)}`;
     if (tr.length) {
-      ctx.save(); ctx.strokeStyle = 'rgba(31,42,28,.25)'; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, this.H); ctx.stroke(); ctx.restore();
+      ctx.save(); ctx.strokeStyle = tc().hover; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, this.H); ctx.stroke(); ctx.restore();
       for (const l of tr) {
         const y = l.f(x); if (!isFinite(y)) continue;
-        ctx.beginPath(); ctx.arc(px, this.Y(y), 4.5, 0, 7); ctx.fillStyle = l.color || '#d9462b'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.beginPath(); ctx.arc(px, this.Y(y), 4.5, 0, 7); ctx.fillStyle = tcol(l.color || '#d9462b'); ctx.fill(); ctx.strokeStyle = tc().bg; ctx.lineWidth = 2; ctx.stroke();
         txt += `   ${l.name || 'y'} = ${fmt(y, 3)}`;
       }
     } else txt += `   y = ${fmt(this.iy(py), 3)}`;
