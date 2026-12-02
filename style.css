@@ -291,3 +291,17 @@ input[type=checkbox] { width: 19px; height: 19px; accent-color: var(--cat); }
 :root[data-theme=dark] .svgviz [stroke="#fff" i] { stroke: #192017; }
 :root[data-theme=dark] .svgviz [fill="#3b4536" i] { fill: #c3ccbc; }
 :root[data-theme=dark] .svgviz [stroke="#3b4536" i] { stroke: #c3ccbc; }
+
+/* ---------- Karten-Icons ---------- */
+.tcard-link .sym .ic { width: 34px; height: 34px; }
+.ic { fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.ic .d { fill: currentColor; stroke: none; }
+.ic .h { fill: var(--panel); stroke: currentColor; stroke-width: 1.8; }
+.ic .f { fill: currentColor; fill-opacity: .22; stroke: none; }
+.ic .f2 { fill: currentColor; fill-opacity: .45; stroke: none; }
+.ic .ax { stroke-opacity: .45; stroke-width: 1.6; }
+.ic .alt { stroke-opacity: .55; }
+.ic .dash { stroke-dasharray: 3 3; stroke-width: 1.7; }
+.ic .thick { stroke-width: 3; }
+.ic text { fill: currentColor; stroke: none; font-family: "KaTeX_Main", Georgia, "Times New Roman", serif; font-weight: 600; }
+:root[data-theme=dark] .ic .f { fill-opacity: .3; }

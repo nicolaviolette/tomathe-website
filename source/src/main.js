@@ -1,5 +1,6 @@
 import { h, frame, panel } from './lib/ui.js';
 import { applyTheme, toggleTheme } from './lib/theme.js';
+import { icon } from './lib/icons.js';
 import basics from './pages/basics.js';
 import geometry from './pages/geometry.js';
 import analysis from './pages/analysis.js';
@@ -36,7 +37,7 @@ function home() {
   const sections = CATS.map(c => h('section', { class: 'cat', id: c.id, 'data-cat': c.id },
     h('div', { class: 'cat-head' }, h('h2', null, c.name), h('span', null, c.blurb)),
     h('div', { class: 'cards-grid' }, c.tools.map(t => h('a', { class: 'tcard-link', href: '#' + t.path, 'data-s': (t.title + ' ' + t.desc + ' ' + c.name + ' ' + (t.keys || '')).toLowerCase() },
-      h('span', { class: 'sym' }, t.sym), h('span', { class: 'tt' }, t.title), h('span', { class: 'td' }, t.desc))))));
+      h('span', { class: 'sym' }, icon(t.path) || t.sym), h('span', { class: 'tt' }, t.title), h('span', { class: 'td' }, t.desc))))));
   const empty = h('p', { class: 'empty', hidden: true }, 'Nichts gefunden – versuch es mit einem anderen Wort.');
   search.addEventListener('input', () => {
     const q = search.value.trim().toLowerCase(); let any = false;
